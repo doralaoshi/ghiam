@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Ghi &#xe2;m &#x111;&#x1ecd;c b&#xe0;i &#x2013; Dora &#x8001;&#x5e08;</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B2230;--ink2:#5A6272;--paper:#F5F6F2;--card:#fff;--line:#E1E3DC;--zhu:#C8342B;--zhu-soft:#FBE9E7;--jade:#2F7D6B;--jade-soft:#E3F1EC;
+  --hz:"Noto Serif SC","Songti SC","SimSun",serif;--ui:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--ui);-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #6C8EF5;outline-offset:2px;border-radius:6px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:12px;align-items:center;padding-top:14px;padding-bottom:14px}
+.seal{display:grid;place-items:center;width:44px;height:44px;border-radius:9px;background:var(--zhu);color:#fff;font:700 20px/1 var(--hz);flex:none}
+.brand{color:var(--zhu);font-weight:700;font-size:.85rem}
+header b{display:block;font-size:1.05rem}
+main{padding-bottom:200px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+h1{font-size:1.15rem;margin:0}
+.muted{color:var(--ink2)} .small{font-size:.88rem}
+ol{list-style:none;margin:8px 0 0;padding:0}
+li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+li>b{color:var(--zhu);width:20px;flex:none;font-size:1.1rem}
+.py{display:block;color:var(--ink2);font-size:.95rem}
+.hz{display:block;font-family:var(--hz);font-size:1.45rem;line-height:1.4;letter-spacing:.03em}
+.vi{display:block;color:var(--ink2);font-size:.88rem}
+.nopy .py{display:none}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);z-index:5}
+.dock .wrap{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.btn{border:0;border-radius:12px;padding:14px 18px;font-weight:700;background:var(--ink);color:#fff;min-height:48px}
+.btn.zhu{background:var(--zhu)} .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5}
+.big{width:100%;font-size:1.1rem;display:flex;align-items:center;justify-content:center;gap:10px}
+.row{display:flex;gap:10px;align-items:center}
+.row .btn{flex:1}
+.dot{width:14px;height:14px;border-radius:50%;background:#fff;flex:none}
+.live .dot{animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.time{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.3rem}
+audio{width:100%;display:block;margin-bottom:10px}
+.err{background:var(--zhu-soft);color:#8E1F18;border-radius:10px;padding:10px 12px;margin-top:12px}
+.ok{background:var(--jade-soft);color:#1E5A4C;border-radius:10px;padding:10px 12px;margin-top:12px}
+.center{text-align:center}
+.file{display:inline-block;margin-top:10px;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:.9rem;position:relative}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="seal">&#x4e60;</div><div style="flex:1;min-width:0"><span class="brand">Dora &#x8001;&#x5e08;</span><b id="who">Ghi &#xe2;m &#x111;&#x1ecd;c b&#xe0;i</b></div><button class="tbtn" id="pyb" aria-pressed="true" type="button">Pinyin</button></div></header>
+<main class="wrap" id="app"><p class="muted center" style="margin-top:60px">&#x110;ang m&#x1edf;&#x2026;</p></main>
+<div class="dock" id="dock" hidden><div class="wrap" id="ctl"></div></div>
+<script>
+(function(){
+'use strict';
+var app=document.getElementById('app'), dock=document.getElementById('dock'), ctl=document.getElementById('ctl');
+var P={}; String(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){ var i=kv.indexOf('='); if(i>0) P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); });
+var MAXSEC=180, MAXBYTES=8*1024*1024;
+var R={}; // tr\u1ea1ng th\u00e1i ghi
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function msg(html){ dock.hidden=true; app.innerHTML='<div class="card center" style="margin-top:40px">'+html+'</div>'; }
+function call(name,args){
+  // g\u1eedi d\u1ea1ng text/plain \u0111\u1ec3 tr\u00ecnh duy\u1ec7t kh\u00f4ng ph\u1ea3i h\u1ecfi tr\u01b0\u1edbc (Apps Script kh\u00f4ng tr\u1ea3 l\u1eddi c\u00e2u h\u1ecfi \u0111\u00f3)
+  return fetch(P.s,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({name:name,args:args})})
+    .then(function(r){ if(!r.ok) throw new Error('M\u00e1y ch\u1ee7 tr\u1ea3 l\u1eddi l\u1ed7i '+r.status); return r.json(); })
+    .then(function(r){ if(!r.ok) throw new Error(r.error||'C\u00f3 l\u1ed7i, th\u1eed l\u1ea1i nh\u00e9.'); return r.data; },
+      function(e){ throw new Error(/fetch|network|Load failed/i.test(e.message)?'M\u1ea5t k\u1ebft n\u1ed1i m\u1ea1ng. Ki\u1ec3m tra 4G/wifi r\u1ed3i th\u1eed l\u1ea1i.':e.message); });
+}
+var pyOn=true; try{ pyOn=localStorage.getItem('rec_py')!=='0'; }catch(e){}
+var pyb=document.getElementById('pyb');
+function setPy(){ document.body.classList.toggle('nopy',!pyOn); pyb.setAttribute('aria-pressed',String(pyOn)); }
+pyb.onclick=function(){ pyOn=!pyOn; try{ localStorage.setItem('rec_py',pyOn?'1':'0'); }catch(e){} setPy(); };
+setPy();
+
+if(!P.s||!P.t||!P.a||!/^https:\/\/script\.google(usercontent)?\.com\//.test(P.s)){
+  msg('<h1>H\u00e3y m\u1edf trang n\u00e0y t\u1eeb n\u00fat \u201cGhi \u00e2m\u201d trong web b\u00e0i t\u1eadp</h1><p class="muted">V\u00e0o web b\u00e0i t\u1eadp c\u1ee7a Dora \u8001\u5e08, m\u1edf b\u00e0i \u0111\u00e3 n\u1ed9p, r\u1ed3i b\u1ea5m n\u00fat Ghi \u00e2m.</p>'); return;
+}
+
+var INFO=null;
+function load(){
+  call('recInfo',{token:P.t,assignmentId:P.a}).then(function(d){ INFO=d; render(); },function(e){
+    msg('<h1>Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c b\u00e0i</h1><p class="err">'+esc(e.message==='LOGIN'?'H\u00e3y \u0111\u0103ng nh\u1eadp l\u1ea1i \u1edf web b\u00e0i t\u1eadp r\u1ed3i b\u1ea5m Ghi \u00e2m l\u1ea7n n\u1eefa.':e.message)+'</p><button class="btn" id="again" type="button">Th\u1eed l\u1ea1i</button>');
+    document.getElementById('again').onclick=load;
+  });
+}
+function render(){
+  var d=INFO, st=d.rec&&d.rec.status;
+  document.getElementById('who').textContent=d.studentName+' \u00b7 l\u1edbp '+d.className;
+  var h='<section class="card"><h1>'+esc(d.title)+'</h1><p class="muted small" style="margin:4px 0 0">\u0110\u1ecdc to c\u1ea3 '+d.lines.length+' c\u00e2u theo th\u1ee9 t\u1ef1, \u0111\u1ecdc li\u1ec1n trong m\u1ed9t l\u1ea7n ghi.</p>';
+  if(st==='ok') h+='<div class="ok"><b>C\u00f4 \u0111\u00e3 ch\u1ea5m \u0111\u1ea1t.</b> '+esc(d.rec.comment||'')+'</div>';
+  else if(st==='redo') h+='<div class="err"><b>C\u00f4 d\u1eb7n \u0111\u1ecdc l\u1ea1i.</b> '+esc(d.rec.comment||'')+'</div>';
+  else if(st==='pending') h+='<div class="ok">B\u1ea1n \u0111\u00e3 n\u1ed9p ghi \u00e2m, \u0111ang ch\u1edd c\u00f4 nghe. Mu\u1ed1n n\u1ed9p l\u1ea1i th\u00ec ghi l\u1ea1i b\u00ean d\u01b0\u1edbi.</div>';
+  h+='<ol>'+d.lines.map(function(l){ return '<li><b>'+esc(l.no)+'</b><div><span class="py">'+esc(l.py)+'</span><span class="hz">'+esc(l.hz)+'</span><span class="vi">'+esc(l.vi)+'</span></div></li>'; }).join('')+'</ol></section>';
+  app.innerHTML=h;
+  if(st==='ok'){ dock.hidden=true; return; }
+  dock.hidden=false; controls();
+}
+function fileLink(){ return '<label class="file">Kh\u00f4ng ghi \u0111\u01b0\u1ee3c? Ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n<input type="file" accept="audio/*" id="pick"></label>'; }
+function controls(err){
+  var h;
+  if(R.done) h='<div class="ok" style="margin-top:0"><b>\u0110\u00e3 n\u1ed9p cho c\u00f4!</b> Quay l\u1ea1i trang b\u00e0i t\u1eadp l\u00e0 xong.</div><button class="btn ghost big" type="button" data-a="again" style="margin-top:10px">Ghi l\u1ea1i v\u00e0 n\u1ed9p l\u1ea7n n\u1eefa</button>';
+  else if(R.url) h='<audio controls src="'+R.url+'"></audio><div class="row"><button class="btn ghost" type="button" data-a="again">Ghi l\u1ea1i</button><button class="btn zhu" type="button" data-a="send">N\u1ed9p cho c\u00f4</button></div>';
+  else if(R.live) h='<button class="btn zhu big live" type="button" data-a="stop"><span class="dot"></span><span>D\u1eebng</span><span class="time" id="tm">0:00</span></button>';
+  else h='<button class="btn zhu big" type="button" data-a="start"><span class="dot"></span>B\u1eaft \u0111\u1ea7u ghi \u00e2m</button><div class="center">'+fileLink()+'</div>';
+  if(err) h+='<div class="err">'+err+'</div>';
+  ctl.innerHTML=h;
+}
+ctl.onclick=function(ev){
+  var b=ev.target.closest('[data-a]'); if(!b) return;
+  var a=b.getAttribute('data-a');
+  if(a==='start') start();
+  if(a==='stop'&&R.mr&&R.mr.state==='recording') R.mr.stop();
+  if(a==='again'){ reset(); controls(); }
+  if(a==='send') send(b);
+};
+ctl.onchange=function(ev){
+  if(ev.target.id!=='pick') return;
+  var f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  if(!/^audio\//.test(f.type)&&!/\.(m4a|mp3|aac|wav|ogg|webm|amr|3gp)$/i.test(f.name)) return controls('H\u00e3y ch\u1ecdn file \u00e2m thanh.');
+  reset(); R.blob=f; R.url=URL.createObjectURL(f); controls();
+};
+function reset(){ if(R.timer) clearInterval(R.timer); if(R.stream) R.stream.getTracks().forEach(function(t){t.stop();}); R={}; }
+function start(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))
+    return controls('Tr\u00ecnh duy\u1ec7t n\u00e0y kh\u00f4ng ghi \u00e2m \u0111\u01b0\u1ee3c. H\u00e3y m\u1edf trang b\u1eb1ng <b>Chrome</b> (Android) ho\u1eb7c <b>Safari</b> (iPhone), ho\u1eb7c ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n.');
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    var type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].filter(function(t){ return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t); })[0];
+    var mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000}):new MediaRecorder(stream), chunks=[];
+    R.stream=stream; R.mr=mr; R.live=true; R.t0=Date.now();
+    mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+    mr.onstop=function(){ clearInterval(R.timer); stream.getTracks().forEach(function(t){t.stop();});
+      var blob=new Blob(chunks,{type:(mr.mimeType||'audio/webm').split(';')[0]}); R.live=false; R.blob=blob; R.url=URL.createObjectURL(blob); controls(); };
+    mr.start(1000); controls();
+    R.timer=setInterval(function(){ var s=Math.floor((Date.now()-R.t0)/1000), el=document.getElementById('tm');
+      if(el) el.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2); if(s>=MAXSEC&&mr.state==='recording') mr.stop(); },500);
+  },function(e){
+    var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+    controls(denied?'B\u1ea1n ch\u01b0a cho ph\u00e9p d\u00f9ng micro. B\u1ea5m v\u00e0o bi\u1ec3u t\u01b0\u1ee3ng \u1ed5 kho\u00e1 (ho\u1eb7c \u24d8) c\u1ea1nh \u0111\u1ecba ch\u1ec9 trang \u2192 <b>Quy\u1ec1n</b> \u2192 <b>Micr\u00f4</b> \u2192 <b>Cho ph\u00e9p</b>, r\u1ed3i t\u1ea3i l\u1ea1i trang.'
+      :'Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c micro ('+esc(e&&e.name||'l\u1ed7i')+'). H\u00e3y th\u1eed l\u1ea1i, ho\u1eb7c ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n.');
+  });
+}
+function send(btn){
+  var blob=R.blob; if(!blob) return;
+  if(blob.size>MAXBYTES) return controls('File qu\u00e1 l\u1edbn (t\u1ed1i \u0111a 8 MB). H\u00e3y ghi ng\u1eafn h\u01a1n.');
+  btn.disabled=true; btn.textContent='\u0110ang g\u1eedi\u2026';
+  var rd=new FileReader();
+  rd.onload=function(){
+    var d=String(rd.result);
+    if(!/^data:audio\//.test(d)){ var ext=((blob.name||'').split('.').pop()||'').toLowerCase();
+      var mime={m4a:'mp4',mp4:'mp4',mp3:'mpeg',wav:'wav',ogg:'ogg',webm:'webm',amr:'amr','3gp':'3gpp',aac:'aac'}[ext]||'webm';
+      d=d.replace(/^data:[^;,]*/,'data:audio/'+mime); }
+    call('uploadRecording',{token:P.t,assignmentId:P.a,data:d}).then(function(){
+      R.done=true; if(INFO){ INFO.rec={status:'pending'}; } controls();
+      try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){}
+    },function(e){ btn.disabled=false; btn.textContent='N\u1ed9p cho c\u00f4'; controls(esc(e.message==='LOGIN'?'H\u00e3y \u0111\u0103ng nh\u1eadp l\u1ea1i \u1edf web b\u00e0i t\u1eadp.':e.message)); });
+  };
+  rd.readAsDataURL(blob);
+}
+load();
+})();
+</script>
+</body>
+</html>
