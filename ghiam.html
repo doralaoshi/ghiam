@@ -21,40 +21,36 @@ header .wrap{display:flex;gap:12px;align-items:center;padding-top:14px;padding-b
 .seal{display:grid;place-items:center;width:44px;height:44px;border-radius:9px;background:var(--zhu);color:#fff;font:700 20px/1 var(--hz);flex:none}
 .brand{color:var(--zhu);font-weight:700;font-size:.85rem}
 header b{display:block;font-size:1.05rem}
-main{padding-bottom:200px}
+main{padding-bottom:120px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
 h1{font-size:1.15rem;margin:0}
 .muted{color:var(--ink2)} .small{font-size:.88rem}
 ol{list-style:none;margin:8px 0 0;padding:0}
-li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+li{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
-li>b{color:var(--zhu);width:20px;flex:none;font-size:1.1rem}
+li>b{color:var(--zhu);width:22px;flex:none;font-size:1.1rem}
+li.now{background:var(--zhu-soft);border-radius:12px;padding-left:8px;padding-right:8px}
 .py{display:block;color:var(--ink2);font-size:.95rem}
 .hz{display:block;font-family:var(--hz);font-size:1.45rem;line-height:1.4;letter-spacing:.03em}
 .vi{display:block;color:var(--ink2);font-size:.88rem}
 .nopy .py{display:none}
+.tag{display:block;font-size:.88rem;font-weight:700;margin-top:4px}
+.tag.y{color:var(--jade)} .tag.n{color:var(--zhu)} .tag.w{color:var(--ink2);font-weight:600}
+.btns{display:flex;flex-direction:column;gap:8px;flex:none;align-self:center}
+.ib{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:1rem;font-weight:700}
+.ib.rec{background:var(--zhu);border-color:var(--zhu);color:#fff}
+.ib.stop{background:var(--ink);border-color:var(--ink);color:#fff;font-size:.85rem}
+.ib:disabled{opacity:.35}
 .tbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:.85rem;font-weight:600}
 .tbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .dock{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);z-index:5}
 .dock .wrap{padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--jade)}
 .btn{border:0;border-radius:12px;padding:14px 18px;font-weight:700;background:var(--ink);color:#fff;min-height:48px}
-.btn.zhu{background:var(--zhu)} .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn:disabled{opacity:.5}
-.big{width:100%;font-size:1.1rem;display:flex;align-items:center;justify-content:center;gap:10px}
-.row{display:flex;gap:10px;align-items:center}
-.row .btn{flex:1}
-.dot{width:14px;height:14px;border-radius:50%;background:#fff;flex:none}
-.live .dot{animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.25}}
-.time{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.3rem}
-audio{width:100%;display:block;margin-bottom:10px}
 .err{background:var(--zhu-soft);color:#8E1F18;border-radius:10px;padding:10px 12px;margin-top:12px}
 .ok{background:var(--jade-soft);color:#1E5A4C;border-radius:10px;padding:10px 12px;margin-top:12px}
 .center{text-align:center}
-.file{display:inline-block;margin-top:10px;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:.9rem;position:relative}
-.file input{position:absolute;width:1px;height:1px;opacity:0}
-.pbtn{flex:none;align-self:center;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:1rem}
-.pbtn:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -67,8 +63,7 @@ audio{width:100%;display:block;margin-bottom:10px}
 'use strict';
 var app=document.getElementById('app'), dock=document.getElementById('dock'), ctl=document.getElementById('ctl');
 var P={}; String(location.hash||'').replace(/^#/,'').split('&').forEach(function(kv){ var i=kv.indexOf('='); if(i>0) P[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); });
-var MAXSEC=180, MAXBYTES=8*1024*1024;
-var R={}; // tr\u1ea1ng th\u00e1i ghi
+var MAXSEC=40, MAXBYTES=3*1000*1000;
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function msg(html){ dock.hidden=true; app.innerHTML='<div class="card center" style="margin-top:40px">'+html+'</div>'; }
 function call(name,args){
@@ -88,96 +83,115 @@ if(!P.s||!P.t||!P.a||!/^https:\/\/script\.google(usercontent)?\.com\//.test(P.s)
   msg('<h1>H\u00e3y m\u1edf trang n\u00e0y t\u1eeb n\u00fat \u201cGhi \u00e2m\u201d trong web b\u00e0i t\u1eadp</h1><p class="muted">V\u00e0o web b\u00e0i t\u1eadp c\u1ee7a Dora \u8001\u5e08, m\u1edf b\u00e0i \u0111\u00e3 n\u1ed9p, r\u1ed3i b\u1ea5m n\u00fat Ghi \u00e2m.</p>'); return;
 }
 
+/* ---- Ghi \u00e2m T\u1eeaNG C\u00c2U: m\u1ed7i c\u00e2u ghi ri\u00eang, ghi xong t\u1ef1 g\u1eedi cho c\u00f4 ---- */
 var INFO=null;
+var L={};          // tr\u1ea1ng th\u00e1i t\u1eebng c\u00e2u tr\u00ean m\u00e1y: {url, blob, busy, err}
+var LIVE=null;     // s\u1ed1 c\u00e2u \u0111ang ghi
+var MR=null, STREAM=null, TIMER=null, T0=0, PL=null;
+function lines(){ return (INFO&&INFO.rec&&INFO.rec.lines)||{}; }
 function load(){
   call('recInfo',{token:P.t,assignmentId:P.a}).then(function(d){ INFO=d; render(); },function(e){
     msg('<h1>Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c b\u00e0i</h1><p class="err">'+esc(e.message==='LOGIN'?'H\u00e3y \u0111\u0103ng nh\u1eadp l\u1ea1i \u1edf web b\u00e0i t\u1eadp r\u1ed3i b\u1ea5m Ghi \u00e2m l\u1ea7n n\u1eefa.':e.message)+'</p><button class="btn" id="again" type="button">Th\u1eed l\u1ea1i</button>');
     document.getElementById('again').onclick=load;
   });
 }
+function tag(no){
+  var s=lines()[no], x=L[no]||{};
+  if(x.busy) return '<span class="tag w">\u0110ang g\u1eedi\u2026</span>';
+  if(x.err) return '<span class="tag n">Ch\u01b0a g\u1eedi \u0111\u01b0\u1ee3c: '+esc(x.err)+'</span>';
+  if(!s) return '';
+  if(s.st==='ok') return '<span class="tag y">\u2713 C\u00f4 ch\u1ea5m \u0111\u1ea1t</span>';
+  if(s.st==='redo') return '<span class="tag n">C\u00f4 d\u1eb7n \u0111\u1ecdc l\u1ea1i c\u00e2u n\u00e0y'+(s.cm?': '+esc(s.cm):'')+'</span>';
+  return '<span class="tag y">\u2713 \u0110\u00e3 g\u1eedi cho c\u00f4</span>';
+}
 function render(){
-  var d=INFO, st=d.rec&&d.rec.status;
+  var d=INFO, ls=lines(), st=d.rec&&d.rec.status, total=d.lines.length;
+  var sent=d.lines.filter(function(l){ return ls[l.no]; }).length;
   document.getElementById('who').textContent=d.studentName+' \u00b7 l\u1edbp '+d.className;
-  var h='<section class="card"><h1>'+esc(d.title)+'</h1><p class="muted small" style="margin:4px 0 0">\u0110\u1ecdc to c\u1ea3 '+d.lines.length+' c\u00e2u theo th\u1ee9 t\u1ef1, \u0111\u1ecdc li\u1ec1n trong m\u1ed9t l\u1ea7n ghi.</p>';
-  if(st==='ok') h+='<div class="ok"><b>C\u00f4 \u0111\u00e3 ch\u1ea5m \u0111\u1ea1t.</b> '+esc(d.rec.comment||'')+'</div>';
-  else if(st==='redo') h+='<div class="err"><b>C\u00f4 d\u1eb7n \u0111\u1ecdc l\u1ea1i.</b> '+esc(d.rec.comment||'')+'</div>';
-  else if(st==='pending') h+='<div class="ok">B\u1ea1n \u0111\u00e3 n\u1ed9p ghi \u00e2m, \u0111ang ch\u1edd c\u00f4 nghe. Mu\u1ed1n n\u1ed9p l\u1ea1i th\u00ec ghi l\u1ea1i b\u00ean d\u01b0\u1edbi.</div>';
-  h+='<ol>'+d.lines.map(function(l,i){ return '<li><b>'+esc(l.no)+'</b><div style="flex:1;min-width:0"><span class="py">'+esc(l.py)+'</span><span class="hz">'+esc(l.hz)+'</span><span class="vi">'+esc(l.vi)+'</span></div>'+
-    (l.src?'<button class="pbtn" type="button" data-p="'+i+'" aria-label="Nghe c\u00e2u '+esc(l.no)+'">\u25b6</button>':'')+'</li>'; }).join('')+'</ol></section>';
+  var h='<section class="card"><h1>'+esc(d.title)+'</h1>'+
+    '<p class="muted small" style="margin:4px 0 0">Ghi \u00e2m <b>t\u1eebng c\u00e2u</b>: b\u1ea5m \ud83c\udfa4 c\u1ea1nh c\u00e2u \u0111\u1ec3 ghi, \u0111\u1ecdc xong b\u1ea5m \u23f9 D\u1eebng, m\u00e1y t\u1ef1 g\u1eedi cho c\u00f4. B\u1ea5m \u25b6 \u0111\u1ec3 nghe c\u00e2u m\u1eabu, b\u1ea5m \ud83d\udd01 \u0111\u1ec3 nghe l\u1ea1i c\u00e2u m\u00ecnh v\u1eeba \u0111\u1ecdc. C\u00e2u n\u00e0o ch\u01b0a hay th\u00ec b\u1ea5m \ud83c\udfa4 ghi l\u1ea1i.</p>';
+  if(st==='ok') h+='<div class="ok"><b>C\u00f4 \u0111\u00e3 ch\u1ea5m \u0111\u1ea1t c\u1ea3 b\u00e0i.</b> '+esc(d.rec.comment||'')+'</div>';
+  else if(st==='redo') h+='<div class="err"><b>C\u00f4 d\u1eb7n \u0111\u1ecdc l\u1ea1i c\u00e1c c\u00e2u ghi m\u00e0u \u0111\u1ecf.</b> '+esc(d.rec.comment||'')+'</div>';
+  h+='<ol>'+d.lines.map(function(l){
+    var s=ls[l.no], x=L[l.no]||{}, locked=s&&s.st==='ok', live=LIVE===l.no, other=LIVE!==null&&!live;
+    var b='';
+    if(l.src) b+='<button class="ib" type="button" data-p="'+l.no+'" aria-label="Nghe m\u1eabu c\u00e2u '+l.no+'"'+(LIVE!==null?' disabled':'')+'>\u25b6</button>';
+    if(!locked) b+=live?'<button class="ib stop" type="button" data-s="1" aria-label="D\u1eebng ghi">\u23f9 <span id="tm">0</span>s</button>'
+      :'<button class="ib rec" type="button" data-r="'+l.no+'" aria-label="Ghi \u00e2m c\u00e2u '+l.no+'"'+(other||x.busy?' disabled':'')+'>\ud83c\udfa4</button>';
+    if(x.url&&!live) b+='<button class="ib" type="button" data-m="'+l.no+'" aria-label="Nghe l\u1ea1i c\u00e2u m\u00ecnh \u0111\u1ecdc"'+(LIVE!==null?' disabled':'')+'>\ud83d\udd01</button>';
+    if(x.err&&x.blob&&!live) b+='<button class="ib" type="button" data-g="'+l.no+'" aria-label="G\u1eedi l\u1ea1i">\u27f3</button>';
+    return '<li class="'+(live?'now':'')+'"><b>'+esc(l.no)+'</b><div style="flex:1;min-width:0"><span class="py">'+esc(l.py)+'</span><span class="hz">'+esc(l.hz)+'</span><span class="vi">'+esc(l.vi)+'</span>'+tag(l.no)+'</div><div class="btns">'+b+'</div></li>';
+  }).join('')+'</ol></section>'+
+  '<p class="small muted center" style="margin-top:14px">Kh\u00f4ng ghi \u0111\u01b0\u1ee3c tr\u00ean trang n\u00e0y? Quay l\u1ea1i trang b\u00e0i t\u1eadp, m\u1edf m\u1ee5c \u201cKh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c trang ghi \u00e2m?\u201d \u0111\u1ec3 g\u1eedi file ghi \u00e2m c\u00f3 s\u1eb5n.</p>';
   app.innerHTML=h;
-  if(st==='ok'){ dock.hidden=true; return; }
-  dock.hidden=false; controls();
+  dock.hidden=false;
+  ctl.innerHTML=st==='ok'?'<div class="ok" style="margin:0"><b>Xong!</b> C\u00f4 \u0111\u00e3 ch\u1ea5m \u0111\u1ea1t c\u1ea3 b\u00e0i.</div>'
+    :'<div class="small"><b>\u0110\u00e3 g\u1eedi '+sent+'/'+total+' c\u00e2u</b>'+(sent===total?' \u00b7 c\u00f4 s\u1ebd nghe v\u00e0 ch\u1ea5m. Quay l\u1ea1i trang b\u00e0i t\u1eadp l\u00e0 xong.':'')+'</div><div class="bar"><i style="width:'+Math.round(100*sent/total)+'%"></i></div>';
 }
-// Nghe m\u1eabu t\u1eebng c\u00e2u (kh\u00f4ng cho ph\u00e1t khi \u0111ang ghi \u0111\u1ec3 ti\u1ebfng m\u1eabu kh\u00f4ng l\u1ecdt v\u00e0o b\u00e0i ghi)
-var PL=null;
 app.onclick=function(ev){
-  var b=ev.target.closest('[data-p]'); if(!b||!INFO) return;
-  if(R.live) return;
-  var l=INFO.lines[+b.getAttribute('data-p')]; if(!l||!l.src) return;
-  try{ if(PL) PL.pause(); PL=new Audio(l.src); var p=PL.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+  var b=ev.target.closest('button'); if(!b||!INFO) return;
+  var p=b.getAttribute('data-p'), r=b.getAttribute('data-r'), m=b.getAttribute('data-m'), g=b.getAttribute('data-g');
+  if(b.hasAttribute('data-s')) return stopRec();
+  if(LIVE!==null) return;
+  if(p){ var l=INFO.lines.filter(function(x){ return String(x.no)===p; })[0]; if(l&&l.src) play(l.src); return; }
+  if(m&&L[m]&&L[m].url) return play(L[m].url);
+  if(r) return startRec(+r);
+  if(g&&L[g]&&L[g].blob) return send(+g, L[g].blob);
 };
-function lockPlay(on){ app.querySelectorAll('[data-p]').forEach(function(x){ x.disabled=on; }); if(on&&PL) PL.pause(); }
-function fileLink(){ return '<label class="file">Kh\u00f4ng ghi \u0111\u01b0\u1ee3c? Ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n<input type="file" accept="audio/*" id="pick"></label>'; }
-function controls(err){
-  var h;
-  if(R.done) h='<div class="ok" style="margin-top:0"><b>\u0110\u00e3 n\u1ed9p cho c\u00f4!</b> Quay l\u1ea1i trang b\u00e0i t\u1eadp l\u00e0 xong.</div><button class="btn ghost big" type="button" data-a="again" style="margin-top:10px">Ghi l\u1ea1i v\u00e0 n\u1ed9p l\u1ea7n n\u1eefa</button>';
-  else if(R.url) h='<audio controls src="'+R.url+'"></audio><div class="row"><button class="btn ghost" type="button" data-a="again">Ghi l\u1ea1i</button><button class="btn zhu" type="button" data-a="send">N\u1ed9p cho c\u00f4</button></div>';
-  else if(R.live) h='<button class="btn zhu big live" type="button" data-a="stop"><span class="dot"></span><span>D\u1eebng</span><span class="time" id="tm">0:00</span></button>';
-  else h='<button class="btn zhu big" type="button" data-a="start"><span class="dot"></span>B\u1eaft \u0111\u1ea7u ghi \u00e2m</button><div class="center">'+fileLink()+'</div>';
-  if(err) h+='<div class="err">'+err+'</div>';
-  ctl.innerHTML=h;
+function play(src){ try{ if(PL) PL.pause(); PL=new Audio(src); var x=PL.play(); if(x&&x.catch) x.catch(function(){}); }catch(e){} }
+function getStream(){
+  if(STREAM&&STREAM.getTracks().some(function(t){ return t.readyState==='live'; })) return Promise.resolve(STREAM);
+  return navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){ STREAM=s; return s; });
 }
-ctl.onclick=function(ev){
-  var b=ev.target.closest('[data-a]'); if(!b) return;
-  var a=b.getAttribute('data-a');
-  if(a==='start') start();
-  if(a==='stop'&&R.mr&&R.mr.state==='recording') R.mr.stop();
-  if(a==='again'){ reset(); controls(); }
-  if(a==='send') send(b);
-};
-ctl.onchange=function(ev){
-  if(ev.target.id!=='pick') return;
-  var f=ev.target.files&&ev.target.files[0]; if(!f) return;
-  if(!/^audio\//.test(f.type)&&!/\.(m4a|mp3|aac|wav|ogg|webm|amr|3gp)$/i.test(f.name)) return controls('H\u00e3y ch\u1ecdn file \u00e2m thanh.');
-  reset(); R.blob=f; R.url=URL.createObjectURL(f); controls();
-};
-function reset(){ if(R.timer) clearInterval(R.timer); if(R.stream) R.stream.getTracks().forEach(function(t){t.stop();}); R={}; }
-function start(){
+function micError(e){
+  var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+  alertBox(denied?'B\u1ea1n ch\u01b0a cho ph\u00e9p d\u00f9ng micro. B\u1ea5m v\u00e0o bi\u1ec3u t\u01b0\u1ee3ng \u1ed5 kho\u00e1 (ho\u1eb7c \u24d8) c\u1ea1nh \u0111\u1ecba ch\u1ec9 trang \u2192 <b>Quy\u1ec1n</b> \u2192 <b>Micr\u00f4</b> \u2192 <b>Cho ph\u00e9p</b>, r\u1ed3i t\u1ea3i l\u1ea1i trang.'
+    :'Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c micro ('+esc(e&&e.name||'l\u1ed7i')+'). H\u00e3y th\u1eed l\u1ea1i.');
+}
+function alertBox(html){ ctl.innerHTML='<div class="err" style="margin:0">'+html+'</div>'; }
+function startRec(no){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))
-    return controls('Tr\u00ecnh duy\u1ec7t n\u00e0y kh\u00f4ng ghi \u00e2m \u0111\u01b0\u1ee3c. H\u00e3y m\u1edf trang b\u1eb1ng <b>Chrome</b> (Android) ho\u1eb7c <b>Safari</b> (iPhone), ho\u1eb7c ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n.');
-  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    return alertBox('Tr\u00ecnh duy\u1ec7t n\u00e0y kh\u00f4ng ghi \u00e2m \u0111\u01b0\u1ee3c. H\u00e3y m\u1edf trang b\u1eb1ng <b>Chrome</b> (Android) ho\u1eb7c <b>Safari</b> (iPhone).');
+  if(PL) PL.pause();
+  getStream().then(function(stream){
     var type=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'].filter(function(t){ return MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t); })[0];
     var mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:48000}):new MediaRecorder(stream), chunks=[];
-    R.stream=stream; R.mr=mr; R.live=true; R.t0=Date.now();
+    MR=mr; LIVE=no; T0=Date.now();
     mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
-    mr.onstop=function(){ clearInterval(R.timer); stream.getTracks().forEach(function(t){t.stop();});
-      var blob=new Blob(chunks,{type:(mr.mimeType||'audio/webm').split(';')[0]}); R.live=false; R.blob=blob; R.url=URL.createObjectURL(blob); controls(); lockPlay(false); };
-    mr.start(1000); controls(); lockPlay(true);
-    R.timer=setInterval(function(){ var s=Math.floor((Date.now()-R.t0)/1000), el=document.getElementById('tm');
-      if(el) el.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2); if(s>=MAXSEC&&mr.state==='recording') mr.stop(); },500);
-  },function(e){
-    var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
-    controls(denied?'B\u1ea1n ch\u01b0a cho ph\u00e9p d\u00f9ng micro. B\u1ea5m v\u00e0o bi\u1ec3u t\u01b0\u1ee3ng \u1ed5 kho\u00e1 (ho\u1eb7c \u24d8) c\u1ea1nh \u0111\u1ecba ch\u1ec9 trang \u2192 <b>Quy\u1ec1n</b> \u2192 <b>Micr\u00f4</b> \u2192 <b>Cho ph\u00e9p</b>, r\u1ed3i t\u1ea3i l\u1ea1i trang.'
-      :'Kh\u00f4ng m\u1edf \u0111\u01b0\u1ee3c micro ('+esc(e&&e.name||'l\u1ed7i')+'). H\u00e3y th\u1eed l\u1ea1i, ho\u1eb7c ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n.');
-  });
+    mr.onstop=function(){
+      clearInterval(TIMER); LIVE=null; MR=null;
+      var blob=new Blob(chunks,{type:(mr.mimeType||'audio/webm').split(';')[0]});
+      var x=L[no]||{}; if(x.url) try{ URL.revokeObjectURL(x.url); }catch(e){}
+      L[no]={url:URL.createObjectURL(blob),blob:blob};
+      send(no,blob);
+    };
+    mr.start(500); render();
+    TIMER=setInterval(function(){ var s=Math.floor((Date.now()-T0)/1000), el=document.getElementById('tm');
+      if(el) el.textContent=s; if(s>=MAXSEC&&mr.state==='recording') mr.stop(); },400);
+  },micError);
 }
-function send(btn){
-  var blob=R.blob; if(!blob) return;
-  if(blob.size>MAXBYTES) return controls('File qu\u00e1 l\u1edbn (t\u1ed1i \u0111a 8 MB). H\u00e3y ghi ng\u1eafn h\u01a1n.');
-  btn.disabled=true; btn.textContent='\u0110ang g\u1eedi\u2026';
+function stopRec(){ if(MR&&MR.state==='recording') MR.stop(); }
+function send(no,blob){
+  var x=L[no]=L[no]||{}; x.err=''; x.blob=blob;
+  if(blob.size<800){ x.err='c\u00e2u ghi qu\u00e1 ng\u1eafn, h\u00e3y ghi l\u1ea1i'; return render(); }
+  if(blob.size>MAXBYTES){ x.err='c\u00e2u ghi qu\u00e1 d\u00e0i, h\u00e3y ghi ng\u1eafn h\u01a1n'; return render(); }
+  x.busy=true; render();
   var rd=new FileReader();
   rd.onload=function(){
     var d=String(rd.result);
-    if(!/^data:audio\//.test(d)){ var ext=((blob.name||'').split('.').pop()||'').toLowerCase();
-      var mime={m4a:'mp4',mp4:'mp4',mp3:'mpeg',wav:'wav',ogg:'ogg',webm:'webm',amr:'amr','3gp':'3gpp',aac:'aac'}[ext]||'webm';
-      d=d.replace(/^data:[^;,]*/,'data:audio/'+mime); }
-    call('uploadRecording',{token:P.t,assignmentId:P.a,data:d}).then(function(){
-      R.done=true; if(INFO){ INFO.rec={status:'pending'}; } controls();
-      try{ navigator.vibrate&&navigator.vibrate(80); }catch(e){}
-    },function(e){ btn.disabled=false; btn.textContent='N\u1ed9p cho c\u00f4'; controls(esc(e.message==='LOGIN'?'H\u00e3y \u0111\u0103ng nh\u1eadp l\u1ea1i \u1edf web b\u00e0i t\u1eadp.':e.message)); });
+    if(!/^data:audio\//.test(d)) d=d.replace(/^data:[^;,]*/,'data:audio/'+(/mp4/.test(blob.type)?'mp4':'webm'));
+    call('uploadRecording',{token:P.t,assignmentId:P.a,data:d,line:no}).then(function(res){
+      x.busy=false;
+      INFO.rec={status:res.status,at:res.at,lines:res.lines,comment:(INFO.rec&&INFO.rec.comment)||''};
+      render(); try{ navigator.vibrate&&navigator.vibrate(60); }catch(e){}
+    },function(e){ x.busy=false; x.err=e.message==='LOGIN'?'h\u00e3y \u0111\u0103ng nh\u1eadp l\u1ea1i \u1edf web b\u00e0i t\u1eadp':e.message; render(); });
   };
   rd.readAsDataURL(blob);
 }
+// r\u1eddi trang th\u00ec t\u1eaft micro
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'){ stopRec(); if(STREAM) STREAM.getTracks().forEach(function(t){ t.stop(); }); STREAM=null; }
+});
 load();
 })();
 </script>
