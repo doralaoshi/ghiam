@@ -53,6 +53,8 @@ audio{width:100%;display:block;margin-bottom:10px}
 .center{text-align:center}
 .file{display:inline-block;margin-top:10px;color:var(--ink2);text-decoration:underline;cursor:pointer;font-size:.9rem;position:relative}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
+.pbtn{flex:none;align-self:center;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:1rem}
+.pbtn:disabled{opacity:.35}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -100,11 +102,21 @@ function render(){
   if(st==='ok') h+='<div class="ok"><b>C\u00f4 \u0111\u00e3 ch\u1ea5m \u0111\u1ea1t.</b> '+esc(d.rec.comment||'')+'</div>';
   else if(st==='redo') h+='<div class="err"><b>C\u00f4 d\u1eb7n \u0111\u1ecdc l\u1ea1i.</b> '+esc(d.rec.comment||'')+'</div>';
   else if(st==='pending') h+='<div class="ok">B\u1ea1n \u0111\u00e3 n\u1ed9p ghi \u00e2m, \u0111ang ch\u1edd c\u00f4 nghe. Mu\u1ed1n n\u1ed9p l\u1ea1i th\u00ec ghi l\u1ea1i b\u00ean d\u01b0\u1edbi.</div>';
-  h+='<ol>'+d.lines.map(function(l){ return '<li><b>'+esc(l.no)+'</b><div><span class="py">'+esc(l.py)+'</span><span class="hz">'+esc(l.hz)+'</span><span class="vi">'+esc(l.vi)+'</span></div></li>'; }).join('')+'</ol></section>';
+  h+='<ol>'+d.lines.map(function(l,i){ return '<li><b>'+esc(l.no)+'</b><div style="flex:1;min-width:0"><span class="py">'+esc(l.py)+'</span><span class="hz">'+esc(l.hz)+'</span><span class="vi">'+esc(l.vi)+'</span></div>'+
+    (l.src?'<button class="pbtn" type="button" data-p="'+i+'" aria-label="Nghe c\u00e2u '+esc(l.no)+'">\u25b6</button>':'')+'</li>'; }).join('')+'</ol></section>';
   app.innerHTML=h;
   if(st==='ok'){ dock.hidden=true; return; }
   dock.hidden=false; controls();
 }
+// Nghe m\u1eabu t\u1eebng c\u00e2u (kh\u00f4ng cho ph\u00e1t khi \u0111ang ghi \u0111\u1ec3 ti\u1ebfng m\u1eabu kh\u00f4ng l\u1ecdt v\u00e0o b\u00e0i ghi)
+var PL=null;
+app.onclick=function(ev){
+  var b=ev.target.closest('[data-p]'); if(!b||!INFO) return;
+  if(R.live) return;
+  var l=INFO.lines[+b.getAttribute('data-p')]; if(!l||!l.src) return;
+  try{ if(PL) PL.pause(); PL=new Audio(l.src); var p=PL.play(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+};
+function lockPlay(on){ app.querySelectorAll('[data-p]').forEach(function(x){ x.disabled=on; }); if(on&&PL) PL.pause(); }
 function fileLink(){ return '<label class="file">Kh\u00f4ng ghi \u0111\u01b0\u1ee3c? Ch\u1ecdn file ghi \u00e2m c\u00f3 s\u1eb5n<input type="file" accept="audio/*" id="pick"></label>'; }
 function controls(err){
   var h;
@@ -139,8 +151,8 @@ function start(){
     R.stream=stream; R.mr=mr; R.live=true; R.t0=Date.now();
     mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
     mr.onstop=function(){ clearInterval(R.timer); stream.getTracks().forEach(function(t){t.stop();});
-      var blob=new Blob(chunks,{type:(mr.mimeType||'audio/webm').split(';')[0]}); R.live=false; R.blob=blob; R.url=URL.createObjectURL(blob); controls(); };
-    mr.start(1000); controls();
+      var blob=new Blob(chunks,{type:(mr.mimeType||'audio/webm').split(';')[0]}); R.live=false; R.blob=blob; R.url=URL.createObjectURL(blob); controls(); lockPlay(false); };
+    mr.start(1000); controls(); lockPlay(true);
     R.timer=setInterval(function(){ var s=Math.floor((Date.now()-R.t0)/1000), el=document.getElementById('tm');
       if(el) el.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2); if(s>=MAXSEC&&mr.state==='recording') mr.stop(); },500);
   },function(e){
